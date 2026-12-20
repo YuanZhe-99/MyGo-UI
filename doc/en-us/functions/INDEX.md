@@ -10,6 +10,6 @@
 | `reactive` | SyncedSignal, VisibilityGate and per-window ScrollRegistry |
 | `theme` | Platform and contrast-safe color roles |
 | `tray` | Click timing, PanelChrome and isolated flyout subscriptions |
-| `forms` | Rows.Heading, Rows.Content, Tile, PageColumn, SettingsSheet, Search, BindFocus, FormDialog, RunModeSection, CommandPalette, ToastManager and TextSlot |
+| `forms` | Rows.Heading, Rows.Content, Tile, CenteredColumn, PageColumn, SettingsSheet, Search, BindFocus, FormDialog, RunModeSection, CommandPalette, ToastManager and TextSlot |
 | `tour` | TourShell with optional window drag region, Phase and projected models with host-supplied marks |
 | `uitest` | Localized view rendering and reactive diagnostics |

@@ -30,12 +30,21 @@ func Search[T any](all []T, q string, describe func(T) (string, string)) []T {
 	return append(exact, other...)
 }
 
-// PageColumn centers a bounded, scrollable settings page.
-func PageColumn(key string, maxW float32, body func()) {
+// CenteredColumn fills a vertical parent's available width up to maxW and centers the column.
+// Inputs: a nonpositive maxW uses the settings limit of 720 points.
+// Returns: the mounted column for the host to style, measure and populate.
+func CenteredColumn(key string, maxW float32) ui.Element {
 	if maxW <= 0 {
 		maxW = 720
 	}
-	ui.ScrollView().Key(key).Style(s.Grow(1), s.Width(s.Fill), s.Padding(4, 24, 24, 24), s.Align(s.Center)).Children(func() { ui.Column().Key(key+"-col").Style(s.Width(s.Fill), s.MaxWidth(maxW)).Children(body) })
+	return ui.Column().Key(key).Style(s.Width(s.Fill), s.MaxWidth(maxW), s.AlignSelf(s.Center))
+}
+
+// PageColumn centers a bounded, scrollable settings page.
+func PageColumn(key string, maxW float32, body func()) {
+	ui.ScrollView().Key(key).Style(s.Grow(1), s.Width(s.Fill), s.Padding(4, 24, 24, 24)).Children(func() {
+		CenteredColumn(key+"-col", maxW).Children(body)
+	})
 }
 
 // BindFocus reveals a matching row and highlights it for two seconds.

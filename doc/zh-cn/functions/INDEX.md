@@ -10,6 +10,6 @@
 | `reactive` | SyncedSignal、VisibilityGate 与各窗口独立的 ScrollRegistry |
 | `theme` | 平台颜色与文字对比度 |
 | `tray` | 点击时序、PanelChrome 与独立浮窗订阅 |
-| `forms` | Rows.Heading、Rows.Content、Tile、PageColumn、SettingsSheet、Search、BindFocus、FormDialog、RunModeSection、CommandPalette、ToastManager 和 TextSlot |
+| `forms` | Rows.Heading、Rows.Content、Tile、CenteredColumn、PageColumn、SettingsSheet、Search、BindFocus、FormDialog、RunModeSection、CommandPalette、ToastManager 和 TextSlot |
 | `tour` | 可选窗口拖动区的 TourShell、Phase 与由宿主提供徽标的投影模型 |
 | `uitest` | 多语言视图渲染与响应式诊断 |

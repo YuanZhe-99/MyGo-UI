@@ -12,6 +12,8 @@ Shared MyGo components for desktop and mobile apps. Applications supply copy, ac
 
 ## Adaptive controls
 
+Use `forms.CenteredColumn` inside an existing vertical scroll view or column. The content fills the space inside the parent's padding up to the supplied width. Any extra space is split equally between the two sides. The host keeps its scroll state, spacing and the alignment of controls inside the column. `forms.PageColumn` provides a settings scroll view around the same column. Both use a 720 point limit when the supplied width is zero or negative.
+
 The host can provide a reactive leading inset when it hides the sidebar. `PanelChrome` supplies a flyout's background and border without changing the host's internal spacing. A `Destination` can mount a live badge within its tab. The host supplies the label, glyph and badge content, and can supply the island outline color.
 
 Desktop labels must reach 4.5 to 1 on both the window base and the pane. A status dot may retain its stronger brand color. `MaterialPalette.Resolve` preserves valid device colors, selects a readable foreground for a partial accent pair and falls back to the static neutral family when the system surface ladder cannot support both text roles.

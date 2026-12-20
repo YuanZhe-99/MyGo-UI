@@ -12,3 +12,4 @@ The host supplies localized copy. Check all four application catalogs with `go t
 | Half-open hinge | 半开铰链 |
 | System tones | 系统色阶 |
 | Predictive back | 预测式返回 |
+| Centered column | 居中内容列 |
