@@ -1,15 +1,17 @@
 # Package index
 
-| Package | Purpose |
-|---|---|
-| `tools/checkdocs` | Compare language trees and Markdown structure |
-| `guard` | Check tracked source and documentation for domain leakage |
-| `chrome` | DesktopShell, WindowButtons, ScrimWindowButtons, window materials and full-screen geometry |
-| `mobile` | Fold posture, FloatingIsland with Destination badges, dock clearances, sheet state, BackRouter.FollowStack and PredictiveStack |
-| `mobile/androidstyle` | Display.Colors, Display.WatchHinge and Tones.Palette for Android windows |
-| `reactive` | SyncedSignal, VisibilityGate and per-window ScrollRegistry |
-| `theme` | Platform and contrast-safe color roles |
-| `tray` | Click timing, PanelChrome and isolated flyout subscriptions |
-| `forms` | Rows.Heading, Rows.Content, Tile, CenteredColumn, PageColumn, SettingsSheet, Search, BindFocus, FormDialog, RunModeSection, CommandPalette, ToastManager and TextSlot |
-| `tour` | TourShell with optional window drag region, Phase and projected models with host-supplied marks |
-| `uitest` | Localized view rendering and reactive diagnostics |
+Every package in `github.com/YuanZhe-99/MyGo-UI` appears in a single row below with its module responsibility and primary exported declarations.
+
+| Package | Responsibility | Primary Declarations |
+|---|---|---|
+| `chrome` | Desktop window options, backdrop materials, inset title-bar geometry, adaptive outer shell (`Sidebar`, `Rail`, `TopTabs`), keyed navigation lists, and Windows/Linux caption controls (including modal scrim overlays) | `Layout` (`Sidebar`, `Rail`, `TopTabs`), `Shell`, `DesktopShell`, `Navigation`, `WindowOptions`, `WindowMaterial`, `TitleBarMetrics`, `PaneTop`, `PaneCorner`, `WatchFullScreen`, `OwnWindowButtons`, `Caption`, `WindowButtons`, `ScrimWindowButtons` |
+| `forms` | Bounded centered columns, responsive settings rows with dynamic sibling dividers, multi-term search and focus highlight timers, draft-preserving form dialogs, dismissible settings sheets, mode pickers, command palette, debounced text slots, fixed-width text cells, and toast overlays | `CenteredColumn`, `PageColumn`, `Rows` (`Section`, `Heading`, `List`, `Line`, `Row`, `RowIn`, `Content`, `Block`), `Tile`, `Search`, `BindFocus`, `FormDialog`, `SettingsSheet`, `ModeChoice`, `RunModeSection`, `ScopeTag`, `Info`, `CommandPalette`, `ToastManager`, `TextSlot`, `Slot`, `FixedText` |
+| `guard` | Repository-wide boundary test scanning tracked and untracked file paths and UTF-8 text against SHA-256 fingerprints to reject downstream product names, domain leaks, and unexpected symlinks | `TestNoDomainLeak` |
+| `mobile` | Foldable hinge posture and dual-pane split rules, keyboard and navigation safe-area clearances, Material 3 top bars and morphing ink buttons, animated floating navigation island with tab badges, native sheet hosts, and predictive back stack synchronization | `Posture`, `CanSplit`, `KeyboardVisible`, `NavInset`, `M3Morph`, `ObserveDisplay`, `Placement` (`Bottom`, `SideOnWide`, `Side`, `Rail`), `Destination`, `IslandColors`, `IslandHeight`, `IslandBottom`, `FloatingIsland`, `TopBar`, `IconButton`, `ButtonKind` (`Filled`, `Tonal`, `Text`), `Button`, `SheetHost`, `ActionSheetHost`, `BackRouter` (`Back`, `Bind`, `PredictiveStack`, `FollowStack`) |
+| `mobile/androidstyle` | Native MyGo Android module (`//mygo:native`) reading Android 12+ public system tonal palettes without wallpaper permissions and observing vertical half-open hinges via Jetpack Window across activity lifecycle transitions | `Display` (`NewDisplay`, `Colors`, `WatchHinge`), `Tones` (`Palette`) |
+| `reactive` | Window-owned reactive bindings for seeding editable input signals without outer scope subscriptions, preserving per-route scroll offsets across unmounts, and coalescing hidden-window redraws | `SyncedSignal`, `ScrollRegistry` (`Track`), `VisibilityGate` (`SetVisible`, `Invalidate`) |
+| `theme` | WCAG 4.5:1 relative contrast computation, OS-tuned desktop light/dark palettes separating label inks from decorative status dots, Material 3 static and adaptive schemes, and Android dynamic color resolution with full tonal-ladder fallback | `AccentSpec`, `Palette` (`Theme`), `BaseColor`, `Contrast`, `Desktop`, `AssertPaletteContrast`, `MaterialPalette` (`Resolve`), `MaterialColors`, `StaticMaterial`, `AdaptiveMaterial` |
+| `tools/checkdocs` | CLI verifier checking that every language directory under `doc/` mirrors `doc/en-us/` in file tree, heading level sequence, table row count, and byte-identical fenced code blocks | `main` (`go run ./tools/checkdocs`) |
+| `tour` | Persistent walkthrough shell with live language switcher and optional window-drag header spacer, reduced-motion-aware animation phase helper, and shaded isometric computer/layer vector projections with host-supplied SVG marks | `Shell`, `TourShell`, `Phase`, `BoxModel` (`Indicator`, `Draw`, `DrawAlpha`), `ComputerModel`, `LayerModel` |
+| `tray` | Main-thread `250 ms` single/double/right-click tray disambiguation, isolated per-flyout signal lifecycles, native flyout surface chrome, macOS Dock visibility control, and multi-state tray PNG rendering with premultiplied `64×64` custom icon normalization | `DoubleClickWindow`, `ClickRouter`, `NewClickRouter`, `NewScheduledRouter`, `FlyoutHost` (`Mount`, `Update`, `Snapshot`), `SetDockVisible`, `State` (`Off`, `On`, `Warn`), `TrayIconColor`, `TrayIconMonochrome`, `TrayIconWhite`, `TrayIconCustom`, `CustomIconSize`, `MaxCustomIconFile`, `MaxCustomIconDim`, `IconSet`, `RenderIcons`, `NormalizeCustomIcon`, `TrayPanelSurface`, `PanelChrome` |
+| `uitest` | Headless deterministic MyGo view rendering across light and dark appearances, reactive dependency/write hygiene assertions, and automated settings search destination verification | `Render`, `AssertReactive`, `AssertAllSettingsHitsShow` |
