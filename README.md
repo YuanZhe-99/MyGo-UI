@@ -27,7 +27,7 @@ It provides desktop window chrome, structured settings pages and modal forms, WC
 
 ### Structured Settings, Forms & Overlays (`forms`)
 - **Bounded, responsive settings layouts**: `forms.CenteredColumn` and `forms.PageColumn` fill narrow viewports and center content up to a configurable width limit (`720` pt default) inside wide scrollable panes without remounting child views across window resizes.
-- **Composable row groups & live search**: `forms.Rows` builds titled sections, rounded lists, leading icon tiles, responsive narrow-window control wrapping (`< 600` pt), indented detail blocks, and dynamic sibling dividers (`Dividers: true`). `forms.Search` filters multi-term queries with title-match priority, and `forms.BindFocus` scrolls to the target row with a cancellable `2 s` accent highlight.
+- **Composable row groups & live search**: `forms.Rows` builds titled sections, rounded lists, leading icon tiles, container-width-aware control wrapping (preserving at least `180` pt for titles and descriptions), indented detail blocks, and dynamic sibling dividers (`Dividers: true`). `forms.Search` filters multi-term queries with title-match priority, and `forms.BindFocus` scrolls to the target row with a cancellable `2 s` accent highlight.
 - **Draft-safe modals & transient overlays**: `forms.FormDialog` traps focus and `Escape` while preserving user drafts across accidental backdrop clicks, whereas `forms.SettingsSheet` reports both backdrop and keyboard dismissals. `forms.CommandPalette` binds `Cmd/Ctrl+K`, `forms.ToastManager` sequences timed overlay notifications, `forms.TextSlot` debounces text edits, and `forms.FixedText` reserves stable label widths so adjacent controls never shift.
 
 ### Accessible Desktop & Material 3 Theming (`theme`, `mobile/androidstyle`)
@@ -48,7 +48,7 @@ It provides desktop window chrome, structured settings pages and modal forms, WC
 Add `MyGo-UI` to a Go `1.27.5+` module using [MyGo](https://github.com/egoist/mygo):
 
 ```bash
-go get github.com/YuanZhe-99/MyGo-UI@v0.1.2
+go get github.com/YuanZhe-99/MyGo-UI@v0.1.3
 ```
 
 Mount window-owned components inside your MyGo window view, supplying your application's own localized strings, icons, brand accent, and state signals:

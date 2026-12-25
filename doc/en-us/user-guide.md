@@ -7,7 +7,7 @@ This guide walks application developers through integrating `github.com/YuanZhe-
 Install `MyGo-UI` in a Go `1.27.5+` module:
 
 ```bash
-go get github.com/YuanZhe-99/MyGo-UI@v0.1.2
+go get github.com/YuanZhe-99/MyGo-UI@v0.1.3
 ```
 
 `MyGo-UI` separates reusable native chrome, layout, theming, and interaction state machines from your application's domain logic:
@@ -140,7 +140,7 @@ mc := theme.AdaptiveMaterial(light, dark)
 
 Use `forms.PageColumn` for standard settings pages (`720` pt default max width inside a `ScrollView` with `4, 24, 24, 24` pt padding), or drop `forms.CenteredColumn` inside your own `ScrollView` when a page needs a custom width limit (for example `880` pt) while preserving its own scroll state.
 
-Inside a column, `forms.Rows` builds grouped settings sections. On viewports narrower than `600` pt, row controls wrap cleanly below the description text; when sibling rows appear or disappear dynamically via `ui.Show`, set `Dividers: true` so dividers track visible siblings automatically:
+Inside a column, `forms.Rows` builds grouped settings sections. `Rows.Content` always enables wrapping and preserves a `180` pt minimum readable width for the title and description column, so wide trailing controls wrap cleanly onto a trailing-aligned second line inside split panes or narrow viewports without crushing text; when sibling rows appear or disappear dynamically via `ui.Show`, set `Dividers: true` so dividers track visible siblings automatically:
 
 ```go
 forms.PageColumn("prefs", 0, func() {

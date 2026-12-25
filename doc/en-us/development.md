@@ -68,5 +68,5 @@ When developing a change alongside a downstream MyGo host application:
 
 - **Deterministic virtual clock**: Use `ui.NewTester` (or `uitest.Render`) and advance timers with `tt.Advance(d)` rather than `time.Sleep`. `ui.Tester` starts at a fixed timestamp and steps `16 ms` per frame.
 - **Reactive hygiene**: Call `uitest.AssertReactive(t, tt)` after mounting and interacting with components to ensure `tt.Untracked()`, `tt.StaticEffects()`, and `tt.OwnedWrites()` are all empty.
-- **Single-mount resize stability**: When testing responsive layouts (such as `forms.CenteredColumn` or `forms.Rows` wrapping below `600` pt), resize a single `ui.Tester` across multiple widths and verify that child content mounts once rather than remounting on resize.
+- **Single-mount resize stability**: When testing responsive layouts (such as `forms.CenteredColumn` or `forms.Rows` wrapping controls when row width narrows), resize a single `ui.Tester` across multiple widths and verify that child content mounts once rather than remounting on resize.
 - **Contrast regression coverage**: Verify any theme or surface modification against `theme.AssertPaletteContrast` across `windows`, `darwin`, and `linux` in both light and dark modes, and test partial or extreme Android system palettes through `MaterialPalette.Resolve`.

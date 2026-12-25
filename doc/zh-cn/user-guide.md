@@ -7,7 +7,7 @@
 在 Go `1.27.5+` 模块中安装 `MyGo-UI`：
 
 ```bash
-go get github.com/YuanZhe-99/MyGo-UI@v0.1.2
+go get github.com/YuanZhe-99/MyGo-UI@v0.1.3
 ```
 
 `MyGo-UI` 将通用原生窗口外壳、布局、配色系统与交互状态机同宿主应用的业务逻辑严格解耦：
@@ -140,7 +140,7 @@ mc := theme.AdaptiveMaterial(light, dark)
 
 标准设置页可直接使用 `forms.PageColumn`（外层为内边距 `4, 24, 24, 24` pt 的 `ScrollView`，默认内容最大宽度 `720` pt）；若页面需要自行持有滚动视图或采用自定义宽度上限（如 `880` pt），可在已有 `ScrollView` 内嵌套 `forms.CenteredColumn`。
 
-在内容列中，`forms.Rows` 用于构建分组设置卡片。当视口宽度小于 `600` pt 时，右侧较大的操作控件会自动换行至说明文字下方；若列表内相邻行会通过 `ui.Show` 动态显隐，请设置 `Dividers: true` 以由布局层自动在可见行之间绘制分隔线：
+在内容列中，`forms.Rows` 用于构建分组设置卡片。`Rows.Content` 始终开启容器折行并为标题与说明列保留至少 `180` pt 的可读宽度，因此在分栏设置页或窄视口中，较宽的尾部操作控件会自动换行至下一行并靠右对齐，而不会挤压文字；若列表内相邻行会通过 `ui.Show` 动态显隐，请设置 `Dividers: true` 以由布局层自动在可见行之间绘制分隔线：
 
 ```go
 forms.PageColumn("prefs", 0, func() {

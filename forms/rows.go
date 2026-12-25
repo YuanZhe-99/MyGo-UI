@@ -9,8 +9,7 @@ const (
 	listRadius   = 12
 	rowMinH      = 54
 	tileSize     = 32
-	rowWordsMinW = 150
-	narrowW      = 600
+	rowWordsMinW = 180
 	blockIndent  = 62
 	gap          = 12
 	sizeSmall    = 12
@@ -84,9 +83,10 @@ func (r *Rows) Row(key string, icon *ui.SVG, title, about string, control func()
 	r.RowIn(key, icon, title, about, s.Color{}, control)
 }
 
-// RowIn is row with its sentence in col. In a narrow window (a phone) a
-// control that does not fit beside the words wraps onto a line of its own
-// (a field), while a small one (a switch) stays at the end.
+// RowIn is row with its sentence in col. When a control does not fit beside
+// the words (for example in a phone viewport or a split settings sheet), it
+// wraps onto a line of its own aligned to the trailing edge, while a compact
+// control (such as a switch) stays on the same line.
 func (r *Rows) RowIn(key string, icon *ui.SVG, title, about string, col s.Color, control func()) {
 	r.Content(key, title, Tile(icon), func() {
 		ui.Text(title).Style(s.FontWeight(500))
@@ -111,33 +111,23 @@ func Tile(icon *ui.SVG) func() {
 	}
 }
 
-// Content preserves responsive wrapping and focus for custom avatars and popovers.
+// Content lays out a settings row with an optional leading slot, a readable
+// title/description column, and an optional trailing control slot that wraps
+// cleanly whenever the row's own width cannot hold both side by side.
 // Inputs: words renders the title and description. Leading and control are optional.
 func (r *Rows) Content(key, title string, leading, words, control func()) {
-	c := ui.Current()
 	r.Line()
-	narrow := func() bool { return c.Size().Get().Width < narrowW }
-	e := ui.Row().Key(key).Style(s.Width(s.Fill), s.MinHeight(rowMinH), s.Padding(9, 16), s.Gap(14), s.Align(s.Center), s.Wrap(narrow))
+	e := ui.Row().Key(key).Style(s.Width(s.Fill), s.MinHeight(rowMinH), s.Padding(9, 16), s.Gap(14), s.Align(s.Center), s.Wrap(true))
 	r.focusRow(e, title, true)
 	e.Children(func() {
 		if leading != nil {
 			leading()
 		}
-		ui.Column().Style(s.Dynamic(func() s.Attr {
-			if narrow() {
-				return s.Of(s.Grow(1), s.MinWidth(rowWordsMinW), s.Basis(0), s.Gap(2))
-			}
-			return s.Of(s.Grow(1), s.MinWidth(0), s.Gap(2))
-		})).Children(words)
+		ui.Column().Style(s.Grow(1), s.MinWidth(rowWordsMinW), s.Basis(rowWordsMinW), s.Gap(2)).Children(words)
 		if control == nil {
 			return
 		}
-		ui.Row().Style(s.Dynamic(func() s.Attr {
-			if narrow() {
-				return s.Of(s.Grow(1), s.Justify(s.End), s.Align(s.Center), s.Gap(8))
-			}
-			return s.Of(s.Align(s.Center), s.Gap(8), s.NoShrink(true))
-		})).Children(control)
+		ui.Row().Style(s.Align(s.Center), s.Justify(s.End), s.Gap(8), s.Wrap(true), s.MaxWidth(s.Fill), s.MarginLeft(s.AutoMargin)).Children(control)
 	})
 }
 

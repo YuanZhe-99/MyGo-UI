@@ -1,5 +1,11 @@
 # Version history
 
+## v0.1.3
+
+- Fixed `forms.Rows.Content` collapsing titles and descriptions into single-character vertical columns inside split panes and sheets when whole-window width exceeded `600` pt: row wrapping is now driven by the row's own flex width, the text column keeps a `180` pt minimum readable width and flex basis, and trailing controls wrap cleanly onto a right-aligned second line (and wrap internally on very narrow rows).
+- Added responsive split-pane, wide-desktop, and narrow-viewport layout regression coverage in `forms/rows_test.go`, and updated architecture, developer, and user guide documentation across `doc/en-us/` and `doc/zh-cn/`.
+- Checked upstream toolchain and framework versions on `2026-12-25`: Go `1.27.5` (unchanged) and MyGo `v1.0.0-beta.16` (unchanged).
+
 ## v0.1.2
 
 - Upgraded `github.com/egoist/mygo` from `v1.0.0-beta.14` to `v1.0.0-beta.16`.

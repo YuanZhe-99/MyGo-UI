@@ -68,5 +68,5 @@ go tool mygo native check
 
 - **确定性虚拟时钟**：使用 `ui.NewTester`（或 `uitest.Render`），通过 `tt.Advance(d)` 推进计时器，切勿调用 `time.Sleep`。`ui.Tester` 从固定时间戳启动，每帧推进 `16 ms`。
 - **响应式卫生性断言**：在挂载和交互测试后调用 `uitest.AssertReactive(t, tt)`，确保 `tt.Untracked()`、`tt.StaticEffects()` 与 `tt.OwnedWrites()` 均为空。
-- **缩放不重挂载验证**：测试响应式布局（如 `forms.CenteredColumn` 或 `< 600` pt 自动折行的 `forms.Rows`）时，在同一个 `ui.Tester` 实例上连续调整多档窗口宽度，验证子视图仅挂载一次而不会随缩放重复重建。
+- **缩放不重挂载验证**：测试响应式布局（如 `forms.CenteredColumn` 或随行宽不足自动折行的 `forms.Rows`）时，在同一个 `ui.Tester` 实例上连续调整多档窗口宽度，验证子视图仅挂载一次而不会随缩放重复重建。
 - **对比度回归覆盖**：任何涉及主题或表面配色的改动，均须通过 `theme.AssertPaletteContrast` 覆盖 `windows`、`darwin` 与 `linux` 的深浅色模式，并通过 `MaterialPalette.Resolve` 测试残缺或极端 Android 系统色阶下的回退可读性。
