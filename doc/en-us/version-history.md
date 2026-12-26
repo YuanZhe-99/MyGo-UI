@@ -1,5 +1,11 @@
 # Version history
 
+## v0.2.0
+
+- Added `reactive.Demand` to share a background task across visible surfaces. The first visible surface starts the task and the last one to hide or unmount cancels its context.
+- Added regression coverage for repeated visibility changes, offline navigation, subscription cleanup and narrow layouts at increased zoom.
+- Checked Go `1.27.5` and MyGo `v1.0.0-beta.16`. Both are unchanged.
+
 ## v0.1.3
 
 - Fixed `forms.Rows.Content` collapsing titles and descriptions into single-character vertical columns inside split panes and sheets when whole-window width exceeded `600` pt: row wrapping is now driven by the row's own flex width, the text column keeps a `180` pt minimum readable width and flex basis, and trailing controls wrap cleanly onto a right-aligned second line (and wrap internally on very narrow rows).

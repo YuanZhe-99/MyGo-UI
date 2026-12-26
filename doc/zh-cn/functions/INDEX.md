@@ -9,7 +9,7 @@
 | `guard` | 全仓边界测试，基于 SHA-256 指纹扫描已跟踪与未跟踪的文件路径及 UTF-8 文本，拦截下游产品名称、领域词泄漏与非预期符号链接 | `TestNoDomainLeak` |
 | `mobile` | 折叠屏铰链姿态与双栏分屏规则、软键盘与导航安全区留白、Material 3 顶栏与按压形变水波纹按钮、带实时标签角标的动画悬浮导航岛、原生底部面板宿主及预测式返回路由栈同步 | `Posture`、`CanSplit`、`KeyboardVisible`、`NavInset`、`M3Morph`、`ObserveDisplay`、`Placement`（`Bottom`、`SideOnWide`、`Side`、`Rail`）、`Destination`、`IslandColors`、`IslandHeight`、`IslandBottom`、`FloatingIsland`、`TopBar`、`IconButton`、`ButtonKind`（`Filled`、`Tonal`、`Text`）、`Button`、`SheetHost`、`ActionSheetHost`、`BackRouter`（`Back`、`Bind`、`PredictiveStack`、`FollowStack`） |
 | `mobile/androidstyle` | MyGo Android 原生模块（`//mygo:native`），无需壁纸权限读取 Android 12+ 公开系统色阶，并通过 Jetpack Window 跨 Activity 生命周期监听垂直半开铰链姿态 | `Display`（`NewDisplay`、`Colors`、`WatchHinge`）、`Tones`（`Palette`） |
-| `reactive` | 窗口作用域响应式辅助工具：不污染外层订阅作用域的可编辑输入同步信号、跨卸载保持页面滚动位置的滚动位置注册表，以及隐藏窗口合并重绘的可见性重绘门控 | `SyncedSignal`、`ScrollRegistry`（`Track`）、`VisibilityGate`（`SetVisible`、`Invalidate`） |
+| `reactive` | 窗口作用域响应式辅助工具：不污染外层订阅作用域的可编辑输入同步信号、跨卸载保持页面滚动位置的滚动位置注册表，以及隐藏窗口合并重绘的可见性重绘门控 | `SyncedSignal`、`ScrollRegistry`（`Track`）、`Demand`, `Demand.Attach`, `VisibilityGate`（`SetVisible`、`Invalidate`） |
 | `theme` | WCAG 4.5:1 相对对比度计算、将文字色与装饰状态圆点分离的桌面深浅色调色板、Material 3 静态与自适应配色方案，以及支持整组中性表面色阶梯级回退的 Android 动态取色解析 | `AccentSpec`、`Palette`（`Theme`）、`BaseColor`、`Contrast`、`Desktop`、`AssertPaletteContrast`、`MaterialPalette`（`Resolve`）、`MaterialColors`、`StaticMaterial`、`AdaptiveMaterial` |
 | `tools/checkdocs` | 文档镜像校验命令行工具，检查 `doc/` 下所有语言目录与 `doc/en-us/` 在文件集合、标题层级序列、表格行数及围栏代码块内容上完全一致 | `main`（`go run ./tools/checkdocs`） |
 | `tour` | 常驻挂载语言切换器与可选窗口拖动空白区的新手引导外壳、兼容减弱动态效果的动画相位函数，以及由宿主提供 SVG 徽标的着色轴测电脑与分层模型投影 | `Shell`、`TourShell`、`Phase`、`BoxModel`（`Indicator`、`Draw`、`DrawAlpha`）、`ComputerModel`、`LayerModel` |

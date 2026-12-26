@@ -7,7 +7,7 @@
 在 Go `1.27.5+` 模块中安装 `MyGo-UI`：
 
 ```bash
-go get github.com/YuanZhe-99/MyGo-UI@v0.1.3
+go get github.com/YuanZhe-99/MyGo-UI@v0.2.0
 ```
 
 `MyGo-UI` 将通用原生窗口外壳、布局、配色系统与交互状态机同宿主应用的业务逻辑严格解耦：
@@ -246,6 +246,7 @@ router.FollowStack(paths.Get, sheetOpen.Get, func(route *ui.Route) {
 
 - **`reactive.SyncedSignal(read)`**：以 `ui.Untrack(read)` 初始化可写 `*ui.Signal[T]`，并通过 `ui.Watch` 在上游模型变化时同步新值——非常适合将 `ui.TextInput` 绑定到共享模型字段而不触发外层组件重跑。
 - **`reactive.ScrollRegistry`**：每个窗口持有一个 `reactive.ScrollRegistry{}`，用 `scrolls.Track(ui.ScrollView(), pageKey)` 包装滚动页面，使各标签页或详情记录在切换卸载后重新打开时精确恢复原滚动位置。
+- **`reactive.Demand`** 聚合多个界面的生产任务生命周期。在 UI 线程传入应用上下文调用 `Attach`。隐藏或最小化时向返回的设置函数传入 false，显示或恢复且实际可见时传入 true。卸载时释放该界面。最后一个界面隐藏时取消活动上下文，下次显示时创建新上下文。
 - **`reactive.VisibilityGate`**：在窗口或 Activity 前后台切换时调用 `gate.SetVisible(visible, redraw)`，在后台状态更新时调用 `gate.Invalidate(redraw)`；隐藏期间的多次失效请求会被合并为恢复可见时的至多一次重绘。
 
 ## 7. 交互式新手引导外壳与轴测插画（`tour`）

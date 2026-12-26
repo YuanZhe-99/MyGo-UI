@@ -7,6 +7,48 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
+// TestRowsNarrowZoom checks reflow and hit testing as the same page changes density and zoom.
+func TestRowsNarrowZoom(t *testing.T) {
+	var mounts, clicks int
+	tt := ui.NewTester(func() {
+		PageColumn("settings", 0, func() {
+			rows := &Rows{}
+			rows.List("options", func(r *Rows) {
+				r.Content("display", "Display", nil, func() {
+					mounts++
+					ui.Text("Display preferences").Label("title")
+				}, func() {
+					ui.Button("Edit").Style(s.Width(144)).OnClick(func() { clicks++ })
+				})
+			})
+		})
+	}, 640, 480)
+	defer tt.Close()
+	for i, tc := range []struct {
+		width, scale, zoom float32
+		wrapped            bool
+	}{{320, 1, 1, true}, {640, 2, 1, false}, {640, 2, 2, true}, {640, 1, 1, false}} {
+		tt.Resize(tc.width, 480)
+		tt.SetScale(tc.scale)
+		tt.SetZoom(tc.zoom)
+		title, found := tt.Find("title")
+		button, ok := tt.Find("Edit")
+		if !found || !ok || title.W < rowWordsMinW*tc.zoom || title.X < 0 || title.X+title.W > tc.width ||
+			button.X < 0 || button.X+button.W > tc.width || button.Y+button.H > 480 {
+			t.Fatalf("%+v: title=%+v button=%+v", tc, title, button)
+		}
+		if (button.Y >= title.Y+title.H) != tc.wrapped || (!tc.wrapped && button.X < title.X+title.W) {
+			t.Fatalf("unexpected reflow at %+v: title=%+v button=%+v", tc, title, button)
+		}
+		if err := tt.Click("Edit"); err != nil || clicks != i+1 {
+			t.Fatalf("%+v: clicks=%d err=%v", tc, clicks, err)
+		}
+	}
+	if mounts != 1 || len(tt.Untracked()) != 0 || len(tt.StaticEffects()) != 0 {
+		t.Fatalf("mounts=%d untracked=%v static=%v", mounts, tt.Untracked(), tt.StaticEffects())
+	}
+}
+
 // TestRowsContentWrapPreservesWords checks that narrow panes inside wide windows
 // wrap trailing controls onto a second line instead of crushing the title column.
 func TestRowsContentWrapPreservesWords(t *testing.T) {

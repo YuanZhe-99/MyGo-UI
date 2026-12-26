@@ -7,7 +7,7 @@ This guide walks application developers through integrating `github.com/YuanZhe-
 Install `MyGo-UI` in a Go `1.27.5+` module:
 
 ```bash
-go get github.com/YuanZhe-99/MyGo-UI@v0.1.3
+go get github.com/YuanZhe-99/MyGo-UI@v0.2.0
 ```
 
 `MyGo-UI` separates reusable native chrome, layout, theming, and interaction state machines from your application's domain logic:
@@ -246,6 +246,7 @@ Do **not** call `router.Bind()` or register unconditional `KeyBack`/`KeyEscape` 
 
 - **`reactive.SyncedSignal(read)`**: Creates a writable `*ui.Signal[T]` initialized with `ui.Untrack(read)` and kept in sync via `ui.Watch` whenever the upstream model changes—ideal for binding `ui.TextInput` to shared model fields without causing the surrounding component to re-execute.
 - **`reactive.ScrollRegistry`**: Store one `reactive.ScrollRegistry{}` per window and wrap scrollable pages with `scrolls.Track(ui.ScrollView(), pageKey)` so each tab or detail record restores its exact scroll offset across unmounts.
+- **`reactive.Demand`** shares one producer lifetime across multiple surfaces. Call `Attach` with the application context on the UI thread. Pass false to the returned setter on hide or minimize, true on show or restore when visible. Release the surface on unmount. The final hide cancels the active context. The next show creates a new one.
 - **`reactive.VisibilityGate`**: Call `gate.SetVisible(visible, redraw)` on window/activity foreground transitions and `gate.Invalidate(redraw)` on background events; while hidden, 100 invalidations coalesce into a single redraw upon resume.
 
 ## 7. Interactive Onboarding Tours (`tour`)
