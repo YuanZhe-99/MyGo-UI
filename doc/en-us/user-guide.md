@@ -7,7 +7,7 @@ This guide walks application developers through integrating `github.com/YuanZhe-
 Install `MyGo-UI` in a Go `1.27.5+` module:
 
 ```bash
-go get github.com/YuanZhe-99/MyGo-UI@v0.3.0
+go get github.com/YuanZhe-99/MyGo-UI@v0.3.1
 ```
 
 `MyGo-UI` separates reusable native chrome, layout, theming, and interaction state machines from your application's domain logic:
@@ -84,7 +84,7 @@ chrome.DesktopShell(chrome.Shell{
 
 ### Custom Caption Controls and Modal Scrim Overlays
 
-On Windows and Linux (`chrome.OwnWindowButtons`), mount `chrome.WindowButtons` at the trailing end of your header bar—it automatically marks the maximize/restore button with `.MaximizeButton()` so Windows 11 Snap Layouts hover menus work natively. When a modal dialog covers the window with a dark backdrop, mount `chrome.ScrimWindowButtons` so the window remains movable, maximizable, and closable:
+On Windows and Linux (`chrome.OwnWindowButtons`), mount `chrome.WindowButtons` at the trailing end of your header bar—it automatically marks the maximize/restore button with `.MaximizeButton()` so Windows 11 Snap Layouts hover menus work natively. When a modal dialog covers the window with a dark backdrop, mount `chrome.ScrimWindowButtons` so the window remains movable, maximizable, and closable: Assign the owner before reading window visibility. The platform may draw the first frame during that read. If `win` is nil at mount, the controls use the owning `mygo.CurrentWindow()`.
 
 ```go
 drawButtons := func(key string, onScrim bool) {

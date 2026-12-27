@@ -1,5 +1,11 @@
 # Version history
 
+## v0.3.1
+
+- Resolve the owning native window when the first frame is drawn before the host stores its window handle.
+- Restore the Windows Snap target after closing settings or nested dialogs. The foremost panel retains the target when its underlying header is replaced.
+- Checked Go `1.27.5` and MyGo `v1.0.0-beta.17`.
+
 ## v0.3.0
 
 - Added a protected preferences panel with window dragging, modal focus and a searchable compact directory. Existing dismissible sheets remain available.

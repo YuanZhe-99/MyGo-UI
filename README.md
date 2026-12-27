@@ -49,7 +49,7 @@ It provides desktop window chrome, structured settings pages and modal forms, WC
 Add `MyGo-UI` to a Go `1.27.5+` module using [MyGo](https://github.com/egoist/mygo):
 
 ```bash
-go get github.com/YuanZhe-99/MyGo-UI@v0.3.0
+go get github.com/YuanZhe-99/MyGo-UI@v0.3.1
 ```
 
 Mount window-owned components inside your MyGo window view, supplying your application's own localized strings, icons, brand accent, and state signals:

@@ -7,7 +7,7 @@
 在 Go `1.27.5+` 模块中安装 `MyGo-UI`：
 
 ```bash
-go get github.com/YuanZhe-99/MyGo-UI@v0.3.0
+go get github.com/YuanZhe-99/MyGo-UI@v0.3.1
 ```
 
 `MyGo-UI` 将通用原生窗口外壳、布局、配色系统与交互状态机同宿主应用的业务逻辑严格解耦：
@@ -84,7 +84,7 @@ chrome.DesktopShell(chrome.Shell{
 
 ### 自绘窗口标题栏按钮与遮罩层按钮透出
 
-在 Windows 与 Linux（`chrome.OwnWindowButtons`）上，将 `chrome.WindowButtons` 挂载在顶栏末端；其最大化/还原按钮会自动标记 `.MaximizeButton()`，从而原生支持 Windows 11 贴靠布局（Snap Layouts）悬停菜单。当模态对话框的深色遮罩层覆盖窗口时，挂载 `chrome.ScrimWindowButtons` 可让遮罩层上方继续保留窗口最小化、最大化与关闭操作：
+在 Windows 与 Linux（`chrome.OwnWindowButtons`）上，将 `chrome.WindowButtons` 挂载在顶栏末端；其最大化/还原按钮会自动标记 `.MaximizeButton()`，从而原生支持 Windows 11 贴靠布局（Snap Layouts）悬停菜单。当模态对话框的深色遮罩层覆盖窗口时，挂载 `chrome.ScrimWindowButtons` 可让遮罩层上方继续保留窗口最小化、最大化与关闭操作： 先设置所属窗口，再读取可见性。平台可能在读取时绘制首帧。如果 `win` 暂时为空，组件使用 `mygo.CurrentWindow()` 获取正在挂载视图的窗口。
 
 ```go
 drawButtons := func(key string, onScrim bool) {

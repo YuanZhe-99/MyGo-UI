@@ -1,10 +1,12 @@
 package chrome
 
 import (
+	"runtime"
+	"slices"
+
 	"github.com/egoist/mygo"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	"runtime"
 )
 
 // OwnWindowButtons indicates that the host draws the caption controls.
@@ -25,11 +27,58 @@ var (
 // Caption contains the translated labels or vector glyphs of one window.
 type Caption[T any] struct{ Minimize, Maximize, Restore, Close T }
 
+// maximizeTarget identifies a mounted caption and its layer in one window.
+type maximizeTarget struct {
+	button  ui.Element
+	overlay bool
+}
+
+// maximizeTargets contains only live UI scopes, accessed on the UI thread.
+// MyGo retains just the last marked button. A modal can outlive a rebuilt
+// header, and closing it must restore the current header in that same window.
+var maximizeTargets = make(map[*ui.Context][]maximizeTarget)
+
+// bindMaximize marks the topmost live button on mount and restores the next
+// one on disposal. No frame callback or timer is needed while the window is idle.
+func bindMaximize(button ui.Element, overlay bool) {
+	c := ui.Current()
+	target := maximizeTarget{button, overlay}
+	stack := maximizeTargets[c]
+	pos := len(stack)
+	for !overlay && pos > 0 && stack[pos-1].overlay {
+		pos--
+	}
+	if pos == len(stack) {
+		button.MaximizeButton()
+	}
+	maximizeTargets[c] = slices.Insert(stack, pos, target)
+	ui.OnCleanup(func() {
+		live := maximizeTargets[c]
+		i := slices.Index(live, target)
+		if i < 0 {
+			return
+		}
+		live = slices.Delete(live, i, i+1)
+		if len(live) == 0 {
+			delete(maximizeTargets, c)
+			return
+		}
+		maximizeTargets[c] = live
+		if i == len(live) {
+			live[i-1].button.MaximizeButton()
+		}
+	})
+}
+
 // WindowButtons mounts the platform caption controls, including native Snap Layouts.
-// Inputs: win may be nil in offscreen renderers. Call from the owning window.
+// Inputs: a nil win uses the view's owning window, if any. Never use the
+// globally focused window, which might belong to a different view.
 func WindowButtons(key string, win *mygo.Window, onScrim bool, labels Caption[string], icons Caption[*ui.SVG]) {
 	if !OwnWindowButtons {
 		return
+	}
+	if win == nil {
+		win = mygo.CurrentWindow()
 	}
 	maximized := ui.NewSignal(win != nil && win.IsMaximized())
 	if win != nil {
@@ -79,9 +128,9 @@ func WindowButtons(key string, win *mygo.Window, onScrim bool, labels Caption[st
 			}
 		}
 		ui.Show(maximized, func() {
-			button("max", icons.Restore, labels.Restore, toggleMax).MaximizeButton()
+			bindMaximize(button("max", icons.Restore, labels.Restore, toggleMax), onScrim)
 		}, func() {
-			button("max", icons.Maximize, labels.Maximize, toggleMax).MaximizeButton()
+			bindMaximize(button("max", icons.Maximize, labels.Maximize, toggleMax), onScrim)
 		})
 		button("close", icons.Close, labels.Close, func() {
 			if win != nil {

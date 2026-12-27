@@ -14,7 +14,7 @@
 ## Windows
 
 - **Mica 材质与自绘窗口标题栏按钮**：`chrome.WindowOptions` 启用 `TitleBarHiddenInset`、隐藏默认 Win32 标题栏按钮并开启 `mygo.VibrancyMica`。`chrome.WindowButtons` 绘制最小化、最大化/还原与关闭按钮（`40×30` pt，`10` pt SVG 图标，关闭悬停色 `#C42B1C`），并为最大化/还原按钮标记 `.MaximizeButton()`，悬停或长按时可呼出 Windows 11 原生贴靠布局（Snap Layouts）菜单。
-- **模态遮罩下的窗口按钮可达性**：当全窗口模态浮层（`forms.FormDialog`、`forms.SettingsSheet` 或 `forms.CommandPalette`）打开时，`chrome.ScrimWindowButtons` 会在遮罩层上方投射高对比度浅色标题栏按钮，用户无需关闭正在编辑的表单即可最小化、最大化或关闭窗口。 在受保护的设置面板中，将 `chrome.PanelButtons` 放入同一模态层，原栏隐藏按钮并留出位置。三键内部间距固定为 4。
+- **模态遮罩下的窗口按钮可达性**：当全窗口模态浮层（`forms.FormDialog`、`forms.SettingsSheet` 或 `forms.CommandPalette`）打开时，`chrome.ScrimWindowButtons` 会在遮罩层上方投射高对比度浅色标题栏按钮，用户无需关闭正在编辑的表单即可最小化、最大化或关闭窗口。 在受保护的设置面板中，将 `chrome.PanelButtons` 放入同一模态层，原栏隐藏按钮并留出位置。三键内部间距固定为 4。 关闭嵌套面板或切换导航后，将 Windows 贴靠区域交还给当前按钮。
 - **托盘浮窗与模板图标**：Windows 原生浮窗自带窗口边框，因此非毛玻璃模式下的 `tray.PanelChrome(false, "windows", radius)` 不再叠加内层描边。模板托盘图标（`TrayIconMonochrome` 或开启 `customTemplate = true` 的 `TrayIconCustom`）输出纯黑 RGB 像素与 Alpha 遮罩，在浅色任务栏上呈黑色，在深色任务栏上由 MyGo 自动反白显示。
 
 ## macOS
