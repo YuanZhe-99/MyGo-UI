@@ -1,5 +1,11 @@
 # Version history
 
+## v0.3.0
+
+- Added a protected preferences panel with window dragging, modal focus and a searchable compact directory. Existing dismissible sheets remain available.
+- Aligned window controls, appearance cycling, language selection and adaptive choice groups while retaining host translations and icons.
+- Checked Go 1.27.5 and updated MyGo to v1.0.0-beta.17.
+
 ## v0.2.0
 
 - Added `reactive.Demand` to share a background task across visible surfaces. The first visible surface starts the task and the last one to hide or unmount cancels its context.

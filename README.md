@@ -27,6 +27,7 @@ It provides desktop window chrome, structured settings pages and modal forms, WC
 
 ### Structured Settings, Forms & Overlays (`forms`)
 - **Bounded, responsive settings layouts**: `forms.CenteredColumn` and `forms.PageColumn` fill narrow viewports and center content up to a configurable width limit (`720` pt default) inside wide scrollable panes without remounting child views across window resizes.
+- **Desktop preferences**. `forms.Preferences` keeps a window draggable without dismissing it on an outside click. `Rows.Field` aligns adjacent selections and moves them under their labels in narrow panes.
 - **Composable row groups & live search**: `forms.Rows` builds titled sections, rounded lists, leading icon tiles, container-width-aware control wrapping (preserving at least `180` pt for titles and descriptions), indented detail blocks, and dynamic sibling dividers (`Dividers: true`). `forms.Search` filters multi-term queries with title-match priority, and `forms.BindFocus` scrolls to the target row with a cancellable `2 s` accent highlight.
 - **Draft-safe modals & transient overlays**: `forms.FormDialog` traps focus and `Escape` while preserving user drafts across accidental backdrop clicks, whereas `forms.SettingsSheet` reports both backdrop and keyboard dismissals. `forms.CommandPalette` binds `Cmd/Ctrl+K`, `forms.ToastManager` sequences timed overlay notifications, `forms.TextSlot` debounces text edits, and `forms.FixedText` reserves stable label widths so adjacent controls never shift.
 
@@ -48,7 +49,7 @@ It provides desktop window chrome, structured settings pages and modal forms, WC
 Add `MyGo-UI` to a Go `1.27.5+` module using [MyGo](https://github.com/egoist/mygo):
 
 ```bash
-go get github.com/YuanZhe-99/MyGo-UI@v0.2.0
+go get github.com/YuanZhe-99/MyGo-UI@v0.3.0
 ```
 
 Mount window-owned components inside your MyGo window view, supplying your application's own localized strings, icons, brand accent, and state signals:
@@ -120,8 +121,8 @@ For end-to-end walkthroughs covering desktop shells, forms, search, themes, mobi
 
 | Area | Package | Primary Entry Points |
 |---|---|---|
-| Desktop window options, shell & caption controls | `chrome` | `WindowOptions`, `DesktopShell`, `Navigation`, `WindowButtons`, `ScrimWindowButtons`, `TitleBarMetrics`, `PaneCorner`, `WatchFullScreen` |
-| Settings rows, search, dialogs, command palette & toasts | `forms` | `PageColumn`, `CenteredColumn`, `Rows`, `Search`, `BindFocus`, `FormDialog`, `SettingsSheet`, `RunModeSection`, `CommandPalette`, `ToastManager`, `TextSlot`, `FixedText` |
+| Desktop window options, shell & caption controls | `chrome` | `WindowOptions`, `DesktopShell`, `Navigation`, `WindowButtons`, `ScrimWindowButtons`, `PanelButtons`, `AppearanceButton`, `TitleBarMetrics`, `PaneCorner`, `WatchFullScreen` |
+| Settings rows, search, dialogs, command palette & toasts | `forms` | `Preferences`, `PageColumn`, `CenteredColumn`, `Rows`, `Choices`, `LanguageSelect`, `Search`, `BindFocus`, `FormDialog`, `SettingsSheet`, `RunModeSection`, `CommandPalette`, `ToastManager`, `TextSlot`, `FixedText` |
 | Contrast-safe desktop & Material 3 color schemes | `theme` | `Desktop`, `Palette.Theme`, `Contrast`, `AssertPaletteContrast`, `StaticMaterial`, `AdaptiveMaterial`, `MaterialPalette.Resolve` |
 | Adaptive phone/foldable chrome, sheets & predictive back | `mobile` | `ObserveDisplay`, `CanSplit`, `Placement.Rail`, `FloatingIsland`, `NavInset`, `TopBar`, `Button`, `IconButton`, `SheetHost`, `ActionSheetHost`, `BackRouter.FollowStack` |
 | Android 12+ system tones & Jetpack hinge observer | `mobile/androidstyle` | `NewDisplay`, `Display.Colors`, `Display.WatchHinge`, `Tones.Palette` |

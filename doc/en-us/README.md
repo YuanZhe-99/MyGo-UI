@@ -22,5 +22,5 @@
 | Component | Version | Source of Truth |
 |---|---|---|
 | Go | 1.27.5 | `go.mod` |
-| MyGo (`github.com/egoist/mygo`) | v1.0.0-beta.16 | `go.mod` |
+| MyGo (`github.com/egoist/mygo`) | v1.0.0-beta.17 | `go.mod` |
 | AndroidX Window (`androidx.window:window`) | 1.4.0 | `mobile/androidstyle/kotlin/build.gradle.kts` |

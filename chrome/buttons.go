@@ -60,33 +60,43 @@ func WindowButtons(key string, win *mygo.Window, onScrim bool, labels Caption[st
 	if !onScrim {
 		ui.Box().Style(s.Width(1), s.Height(18), s.NoShrink(true), s.Margin(0, 6), s.Background(s.Palette.Border))
 	}
-	button("min", icons.Minimize, labels.Minimize, func() {
-		if win != nil {
-			win.Minimize()
+	ui.Row().Key(key+"-group").Style(s.Gap(4), s.Align(s.Center), s.NoShrink(true)).Children(func() {
+		button("min", icons.Minimize, labels.Minimize, func() {
+			if win != nil {
+				win.Minimize()
+			}
+		})
+		toggleMax := func() {
+			if win == nil {
+				return
+			}
+			if win.IsMaximized() {
+				win.Unmaximize()
+				maximized.Set(false)
+			} else {
+				win.Maximize()
+				maximized.Set(true)
+			}
 		}
+		ui.Show(maximized, func() {
+			button("max", icons.Restore, labels.Restore, toggleMax).MaximizeButton()
+		}, func() {
+			button("max", icons.Maximize, labels.Maximize, toggleMax).MaximizeButton()
+		})
+		button("close", icons.Close, labels.Close, func() {
+			if win != nil {
+				win.Close()
+			}
+		})
 	})
-	toggleMax := func() {
-		if win == nil {
-			return
-		}
-		if win.IsMaximized() {
-			win.Unmaximize()
-			maximized.Set(false)
-		} else {
-			win.Maximize()
-			maximized.Set(true)
-		}
+}
+
+// PanelButtons places a single caption group inside the active modal layer, above its drag strip.
+func PanelButtons(key string, at func() (float32, float32), buttons func(string, bool)) {
+	if !OwnWindowButtons {
+		return
 	}
-	ui.Show(maximized, func() {
-		button("max", icons.Restore, labels.Restore, toggleMax).MaximizeButton()
-	}, func() {
-		button("max", icons.Maximize, labels.Maximize, toggleMax).MaximizeButton()
-	})
-	button("close", icons.Close, labels.Close, func() {
-		if win != nil {
-			win.Close()
-		}
-	})
+	ui.Row().Key(key).Style(s.Position(s.Absolute), s.Top(func() float32 { top, _ := at(); return top }), s.Right(func() float32 { _, right := at(); return right })).Children(func() { buttons(key, true) })
 }
 
 // ScrimWindowButtons keeps the caption controls above a visible modal backdrop.
@@ -95,14 +105,6 @@ func ScrimWindowButtons(key string, open *ui.Signal[bool], at func() (float32, f
 		return
 	}
 	ui.Show(open, func() {
-		ui.Overlay(func() {
-			ui.Row().Key(key).Style(
-				s.Position(s.Absolute), s.Gap(8),
-				s.Top(func() float32 { top, _ := at(); return top }),
-				s.Right(func() float32 { _, right := at(); return right }),
-			).Children(func() {
-				buttons(key, true)
-			})
-		})
+		ui.Overlay(func() { PanelButtons(key, at, buttons) })
 	})
 }

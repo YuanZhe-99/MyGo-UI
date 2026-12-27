@@ -7,7 +7,7 @@
 在 Go `1.27.5+` 模块中安装 `MyGo-UI`：
 
 ```bash
-go get github.com/YuanZhe-99/MyGo-UI@v0.2.0
+go get github.com/YuanZhe-99/MyGo-UI@v0.3.0
 ```
 
 `MyGo-UI` 将通用原生窗口外壳、布局、配色系统与交互状态机同宿主应用的业务逻辑严格解耦：
@@ -135,6 +135,8 @@ mc := theme.AdaptiveMaterial(light, dark)
 ```
 
 ## 4. 构建设置页面、表单与浮层（`forms`）
+
+使用 `ui.Show` 管理 `forms.Preferences` 的生命周期。宿主通过 `forms.Panel` 提供标题、关闭动作、目录、搜索、正文和图标。按 Esc 先返回正文或退出设置，输入法和选单优先处理按键。普通设置使用 `Rows.Field` 配合 `Choices` 或 `LanguageSelect`。选择列随可用空间从 224 收到 216，再移到文字下方。选项文字较长时自动使用下拉框。开关与复合操作仍使用 `Rows.Row` 或 `Rows.Content`。`chrome.AppearanceButton` 按系统、浅色、深色循环，宿主传入相应的图标和提示。
 
 ### 限宽居中滚动列与响应式设置行
 

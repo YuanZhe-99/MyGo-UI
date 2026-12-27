@@ -7,7 +7,7 @@ This guide walks application developers through integrating `github.com/YuanZhe-
 Install `MyGo-UI` in a Go `1.27.5+` module:
 
 ```bash
-go get github.com/YuanZhe-99/MyGo-UI@v0.2.0
+go get github.com/YuanZhe-99/MyGo-UI@v0.3.0
 ```
 
 `MyGo-UI` separates reusable native chrome, layout, theming, and interaction state machines from your application's domain logic:
@@ -135,6 +135,8 @@ mc := theme.AdaptiveMaterial(light, dark)
 ```
 
 ## 4. Designing Settings Pages, Forms, and Overlays (`forms`)
+
+Mount `forms.Preferences` in `ui.Show`. A `forms.Panel` supplies the title, dismissal, directory, search field, page and host icons. Escape returns from the compact directory or dismisses preferences after active input and menus have handled their keys. Use `Rows.Field` with `Choices` or `LanguageSelect` for aligned values. The column contracts from 224 to 216 points before stacking beneath the text. Long option labels use a menu. Keep switches and compound actions in `Rows.Row` or `Rows.Content`. `chrome.AppearanceButton` cycles through system, light and dark using host-provided glyphs and hints.
 
 ### Bounded Scrollable Columns and Responsive Rows
 
