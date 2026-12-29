@@ -36,7 +36,7 @@
 
 ## Verification Coverage and Limitations
 
-- **Automated cross-platform CI**: GitHub Actions (`.github/workflows/verify.yml`) runs formatting, `go mod tidy -diff`, `go vet`, unit and headless `ui.Tester` tests, `-race`, `CGO_ENABLED=0 go test`, `tools/checkdocs`, and `go tool mygo vet .` on `ubuntu-latest`, `windows-latest`, and `macos-latest`.
+- **Automated cross-platform CI**: GitHub Actions (`.github/workflows/ci.yml`) runs formatting, `go mod tidy -diff`, `go vet`, unit and headless `ui.Tester` tests, `-race`, `CGO_ENABLED=0 go test`, `tools/checkdocs`, and `go tool mygo vet .` on `ubuntu-latest`, `windows-latest`, and `macos-latest`.
 - **Headless UI and contrast verification**: Offscreen `ui.Tester` suites exercise multi-script text rendering (`Settings`, `设置`, `設定`, `環境設定`), light/dark WCAG `4.5:1` contrast across platforms and brand accents, bounded column centering across multi-step resizes, modal `Escape` and backdrop draft preservation, window clock timer teardown, scroll restoration, tray click timing, and predictive back gesture cancellation/pop guards.
 - **Host-specific tool and hardware boundaries**:
   - Go's `-race` detector requires a supported CGO target; when developing locally on `windows/arm64` (where `go test -race` is not supported natively by the Go toolchain), run `-race` under WSL Linux or rely on the multi-OS CI matrix.

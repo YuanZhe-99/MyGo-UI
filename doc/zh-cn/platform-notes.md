@@ -36,7 +36,7 @@
 
 ## 验证覆盖范围与已知限制
 
-- **跨平台自动化 CI**：GitHub Actions（`.github/workflows/verify.yml`）在 `ubuntu-latest`、`windows-latest` 与 `macos-latest` 三大运行器上自动执行格式检查、`go mod tidy -diff`、`go vet`、单元测试与无头 `ui.Tester` 测试、`-race` 竞态检测、`CGO_ENABLED=0 go test`、`tools/checkdocs` 及 `go tool mygo vet .`。
+- **跨平台自动化 CI**：GitHub Actions（`.github/workflows/ci.yml`）在 `ubuntu-latest`、`windows-latest` 与 `macos-latest` 三大运行器上自动执行格式检查、`go mod tidy -diff`、`go vet`、单元测试与无头 `ui.Tester` 测试、`-race` 竞态检测、`CGO_ENABLED=0 go test`、`tools/checkdocs` 及 `go tool mygo vet .`。
 - **无头界面渲染与对比度验证**：离屏 `ui.Tester` 测试套件覆盖多语种文字渲染（`Settings`、`设置`、`設定`、`環境設定`）、各桌面平台与品牌色在深浅色下的 WCAG `4.5:1` 对比度、连续多档缩放下的限宽居中列单次挂载稳定性、模态弹窗 `Escape` 拦截与点击背景保留草稿、窗口虚拟时钟计时器清理、跨页面滚动位置恢复、托盘点击时序以及预测式返回手势取消与浮层拦截。
 - **开发机工具链与原生硬件边界**：
   - Go 的 `-race` 竞态检测依赖受支持的 CGO 目标平台；在 Go 工具链原生暂不支持 `go test -race` 的本机环境（如 `windows/arm64`）开发时，应在 WSL Linux 环境或跨平台 CI 矩阵中运行竞态检测。
