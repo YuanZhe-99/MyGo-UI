@@ -1,58 +1,72 @@
 # MyGo-UI
 
-**MyGo-UI** (`github.com/YuanZhe-99/MyGo-UI`) is a shared native UI component library for cross-platform desktop and adaptive mobile applications on **Windows, macOS, Linux, and Android**, built in Go with [MyGo](https://github.com/egoist/mygo).
+**MyGo-UI** (`github.com/YuanZhe-99/MyGo-UI`) is a domain-neutral native UI component library for cross-platform desktop and adaptive mobile applications on **Windows, macOS, Linux, and Android**, built in Go with [MyGo](https://github.com/egoist/mygo).
 
-It provides desktop window chrome, structured settings pages and modal forms, WCAG-verified desktop and Material 3 color systems, adaptive phone and foldable navigation, system tray controllers, interactive onboarding tour primitives, window-scoped reactive helpers, and headless UI testing utilities—while keeping application copy, localization catalogs, icons, and domain state cleanly owned by the host application.
+It provides desktop window chrome and layered caption controls, protected preferences modals and responsive settings forms, WCAG-verified desktop and Material 3 color systems, adaptive phone and foldable navigation with predictive back synchronization, multi-surface reactive lifetime helpers, interactive first-run tour primitives, system tray controllers, and deterministic headless UI test utilities. Host applications retain complete ownership of localized copy, message catalogs, brand accents, vector icons, and domain state.
 
 **[English Documentation](doc/en-us/README.md)** · **[中文文档](doc/zh-cn/README.md)** · **[User Guide](doc/en-us/user-guide.md)** · **[用户指南](doc/zh-cn/user-guide.md)** · **[Package Index](doc/en-us/functions/INDEX.md)** · **[Changelog](doc/en-us/version-history.md)**
 
 ---
 
+## Design Goals and Applicable Scenarios
+
+- **Host-owned domain and localization**: Zero hardcoded user-facing copy, ARB catalogs, or product branding live in `MyGo-UI`; host applications supply translated labels, tooltips, `*ui.SVG` glyphs, OS marks, and persistence callbacks.
+- **Window-scoped reactive lifecycles**: Every window or tray flyout owns its signals, timers, scroll positions, hinge observers, and native caption hit targets, tearing them down deterministically via `ui.OnCleanup`.
+- **Single-mount adaptive geometry**: Layouts adapt continuously across wide desktop monitors, narrow split panes, compact phones, tablets, and half-open foldables without remounting stateful input controls on resize.
+- **Guaranteed text legibility**: Desktop and Material 3 palettes separate text/label inks from vivid decorative accents, enforcing at least `4.5:1` WCAG relative contrast across every target surface tier.
+
 ## Supported Platforms
 
-| Platform | Architectures | Native Surface & Integration | Notes |
+| Platform | Architectures | Supported Packages | Concrete OS & Native Mechanisms |
 |---|---|---|---|
-| **Windows** | `amd64`, `arm64` | Mica window backdrop (`VibrancyMica`), custom caption buttons (`40×30` pt) with native Snap Layouts maximize hit-testing, scrim caption overlays, system tray flyouts | Opaque surface fallback for non-vibrant flyouts; black/white template tray icon adaptation |
-| **macOS** | Apple silicon (`arm64`), Intel (`amd64`) | Sidebar vibrancy (`VibrancySidebar`), hidden-inset traffic-light alignment, `14` pt pane corners (`0` pt in full screen), `NSPopover` tray coordination, Dock visibility control | Alpha-only template menu-bar icons; `ClickRouter.PanelClosed` handles early popover dismissal |
-| **Linux** | `amd64`, `arm64` | Contrast-verified light and dark surfaces (`VibrancyNone`), custom caption buttons and modal scrim overlays, `4` pt pane corners, bordered tray flyout chrome | StatusNotifier / system tray state icon rendering with premultiplied custom icon normalization |
-| **Android** | `arm64` (Android 10+; dynamic color on Android 12+) | Native `mobile/androidstyle` Kotlin/Go module reading `android.R.color.system_*` tones and Jetpack Window (`1.5.1`) vertical half-open hinge posture | Static Material 3 fallback on Android 10–11 or partial OEM tone tables; predictive back gesture routing |
+| **Windows** | `amd64`, `arm64` | `chrome`, `forms`, `theme`, `reactive`, `tour`, `tray`, `uitest` (`mobile` via pure-Go preview stubs) | Mica backdrop (`VibrancyMica`), custom `40×30` pt caption buttons with per-window layered Windows 11 Snap Layouts target restoration, modal scrim/panel caption overlays, opaque tray flyout surfaces, template tray icon adaptation |
+| **macOS** | `arm64`, `amd64` | `chrome`, `forms`, `theme`, `reactive`, `tour`, `tray`, `uitest` (`mobile` via pure-Go preview stubs) | Sidebar vibrancy (`VibrancySidebar`), hidden-inset traffic-light lower-edge (`tb.Bottom`) alignment, `14` pt pane corners (`0` pt in full screen), `NSPopover` early-close click coordination (`ClickRouter.PanelClosed`), main-thread Dock icon visibility (`SetDockVisible`) |
+| **Linux** | `amd64`, `arm64` | `chrome`, `forms`, `theme`, `reactive`, `tour`, `tray`, `uitest` (`mobile` via pure-Go preview stubs) | Compositor-independent contrast-verified surfaces (`VibrancyNone`), custom `40×30` pt caption controls and modal overlays, `4` pt pane corners, `1` pt bordered tray flyouts across X11 and Wayland, StatusNotifier multi-state PNG tray icons |
+| **Android** | `arm64` (API 29+; dynamic color on API 31+) | `mobile`, `mobile/androidstyle`, `theme`, `reactive`, `forms`, `uitest` | `//mygo:native` Kotlin/Go bridge reading `android.R.color.system_*` tonal scales without wallpaper permissions, Jetpack Window `1.5.1` vertical `HALF_OPENED` hinge tracking across activity lifecycles, Material 3 controls and sheets, predictive back routing |
 
-## Key Capabilities
+## Package Structure and Core Capabilities
 
-### Desktop Window Chrome & System Tray (`chrome`, `tray`)
-- **Adaptive desktop shell**: `chrome.DesktopShell` switches cleanly between `Sidebar`, compact `Rail`, and `TopTabs` navigation surfaces while keeping page content, item identities, drag-and-drop sessions, and search state in the host model.
-- **Native caption geometry**: `chrome.WindowOptions`, `chrome.TitleBarMetrics`, `chrome.PaneTop`, `chrome.PaneCorner`, and `chrome.WatchFullScreen` align custom headers with macOS traffic lights and full-screen transitions, while `chrome.WindowButtons` and `chrome.ScrimWindowButtons` draw accessible caption controls on Windows and Linux—including above modal backdrops.
-- **Flicker-free tray interaction**: `tray.ClickRouter` disambiguates single primary clicks (toggle quick panel after a `250 ms` grace window), double clicks (focus main window without flashing the panel), secondary clicks (cancel pending timers and close the panel before opening the context menu), and macOS `NSPopover` auto-dismissal.
-- **Isolated flyouts & multi-style icons**: `tray.FlyoutHost` allocates independent signal graphs per mounted flyout so closing one surface never detaches another. `tray.RenderIcons` and `tray.NormalizeCustomIcon` generate `Off`, `On`, and `Warn` PNG sets across color, monochrome template, white, and user-supplied custom icons (up to `10 MiB` / `8192×8192`, resampled with premultiplied alpha to `64×64`).
+| Package | Responsibility | Primary Entry Points |
+|---|---|---|
+| `chrome` | Desktop window options, platform backdrops, inset title-bar metrics, adaptive `Sidebar`/`Rail`/`TopTabs` shell, keyed navigation lists, appearance mode cycling, and Windows/Linux caption controls with modal Snap restoration | `WindowOptions`, `WindowMaterial`, `DesktopShell`, `Navigation`, `AppearanceButton`, `WindowButtons`, `PanelButtons`, `ScrimWindowButtons`, `TitleBarMetrics`, `PaneTop`, `PaneCorner`, `WatchFullScreen` |
+| `forms` | Protected preferences modals, bounded centered columns, responsive settings rows and aligned choice fields, live multi-term search and focus highlights, draft-safe dialogs, dismissible sheets, mode pickers, command palette, debounced inputs, fixed-width text slots, and toasts | `Preferences`, `Panel`, `NavGroup`, `NavItem`, `PageHeading`, `PageColumn`, `CenteredColumn`, `Rows` (`Section`, `Row`, `Content`, `Field`, `Block`), `Choices`, `LanguageSelect`, `Search`, `BindFocus`, `FormDialog`, `SettingsSheet`, `RunModeSection`, `CommandPalette`, `ToastManager`, `TextSlot`, `FixedText` |
+| `theme` | WCAG `4.5:1` relative contrast math, OS-tuned desktop light/dark palettes, Material 3 static and adaptive schemes, and Android dynamic color resolution with atomic neutral tonal-ladder fallback | `Desktop`, `Palette.Theme`, `BaseColor`, `Contrast`, `AssertPaletteContrast`, `StaticMaterial`, `AdaptiveMaterial`, `MaterialPalette.Resolve` |
+| `mobile` | Foldable posture and dual-pane split rules, keyboard and navigation safe-area clearances, animated floating navigation island with tab badges, Material 3 top bars and morphing ink buttons, native sheet hosts, and predictive back stack synchronization | `ObserveDisplay`, `Posture`, `CanSplit`, `Placement.Rail`, `FloatingIsland`, `NavInset`, `KeyboardVisible`, `TopBar`, `Button`, `IconButton`, `M3Morph`, `SheetHost`, `ActionSheetHost`, `BackRouter.FollowStack` |
+| `mobile/androidstyle` | Native MyGo Android module (`//mygo:native`) reading Android 12+ public system color resources and observing separating vertical half-open hinges via Jetpack Window | `NewDisplay`, `Display.Colors`, `Display.WatchHinge`, `Tones.Palette` |
+| `reactive` | Editable input signals seeded without outer scope tracking, per-route scroll restoration, multi-surface background task lifetime aggregation, and hidden-window redraw coalescing | `SyncedSignal`, `ScrollRegistry.Track`, `Demand.Attach`, `VisibilityGate` |
+| `tour` | Persistent first-run tour shell with live language switcher and optional window-drag header spacer, reduced-motion phase helper, and shaded isometric hardware/layer vector projections | `TourShell`, `Phase`, `ComputerModel`, `LayerModel`, `BoxModel.Draw`, `BoxModel.DrawAlpha` |
+| `tray` | Main-thread `250 ms` single/double/secondary click disambiguation, isolated per-flyout signal hosts, native flyout surface chrome, macOS Dock control, and multi-state tray PNG rendering with `64×64` premultiplied custom icon normalization | `NewClickRouter`, `NewScheduledRouter`, `FlyoutHost`, `RenderIcons`, `NormalizeCustomIcon`, `TrayPanelSurface`, `PanelChrome`, `SetDockVisible` |
+| `uitest` | Deterministic headless view rendering across light and dark appearances, reactive read/effect/write hygiene assertions, and automated settings search destination checks | `Render`, `AssertReactive`, `AssertAllSettingsHitsShow` |
 
-### Structured Settings, Forms & Overlays (`forms`)
-- **Bounded, responsive settings layouts**: `forms.CenteredColumn` and `forms.PageColumn` fill narrow viewports and center content up to a configurable width limit (`720` pt default) inside wide scrollable panes without remounting child views across window resizes.
-- **Desktop preferences**. `forms.Preferences` keeps a window draggable without dismissing it on an outside click. `Rows.Field` aligns adjacent selections and moves them under their labels in narrow panes.
-- **Composable row groups & live search**: `forms.Rows` builds titled sections, rounded lists, leading icon tiles, container-width-aware control wrapping (preserving at least `180` pt for titles and descriptions), indented detail blocks, and dynamic sibling dividers (`Dividers: true`). `forms.Search` filters multi-term queries with title-match priority, and `forms.BindFocus` scrolls to the target row with a cancellable `2 s` accent highlight.
-- **Draft-safe modals & transient overlays**: `forms.FormDialog` traps focus and `Escape` while preserving user drafts across accidental backdrop clicks, whereas `forms.SettingsSheet` reports both backdrop and keyboard dismissals. `forms.CommandPalette` binds `Cmd/Ctrl+K`, `forms.ToastManager` sequences timed overlay notifications, `forms.TextSlot` debounces text edits, and `forms.FixedText` reserves stable label widths so adjacent controls never shift.
+Repository quality is enforced by `guard` (`TestNoDomainLeak`, scanning every repository path and UTF-8 file for downstream product or domain leakage) and `tools/checkdocs` (verifying structural parity across `doc/en-us/` and `doc/zh-cn/`).
 
-### Accessible Desktop & Material 3 Theming (`theme`, `mobile/androidstyle`)
-- **WCAG 4.5:1 contrast enforcement**: `theme.Desktop` resolves OS-appropriate light and dark palettes (`#ECECEF` / `#1B1B1F` base on macOS; `#F3F3F5` / `#111113` on Windows and Linux) and automatically adjusts semantic label inks (`AccentText`, `Success`, `Warning`, `Danger`) to reach at least `4.5:1` contrast on the base layer, content pane, and translucent badges while keeping decorative status dots vivid.
-- **Android dynamic color with safe fallback**: `mobile/androidstyle` reads Android 12+ tonal palettes (`Accent`, `Secondary`, `Neutral`, `Variant`) without requesting wallpaper permissions. `theme.MaterialPalette.Resolve` overlays valid device colors onto `theme.StaticMaterial`, repairs missing container foregrounds, and restores the static neutral ladder as a unit if any of the six Material 3 surface tiers fails `4.5:1` text legibility.
+### Capability Highlights
 
-### Adaptive Mobile Layouts & Predictive Navigation (`mobile`)
-- **Phone, tablet & foldable posture**: `mobile.ObserveDisplay` tracks vertical `HALF_OPENED` separating hinges via Jetpack Window; `mobile.CanSplit` and `mobile.Placement.Rail` switch between a bottom `mobile.FloatingIsland` (with animated active pill selection and optional live `Destination.Badge` content) and a left or right navigation rail, while `mobile.NavInset` and `mobile.KeyboardVisible` reserve scroll clearance around system bars and soft keyboards.
-- **Predictive back & layered dismissal**: `mobile.BackRouter` orders active sheets, dialogs, and navigation stacks frontmost-first. `FollowStack` synchronizes a host's reactive path slice (`[]string`) with a window-local MyGo predictive router—supporting interactive swipe-back previews, cancelled gestures, modal pop guards, and synchronous host state updates without installing conflicting global `Escape` or `Back` handlers.
+- **Desktop chrome, early window ownership & layered Snap targets (`chrome`)**: `DesktopShell` remounts outer chrome only when switching between `Sidebar`, `Rail`, and `TopTabs`, while `AppearanceButton` cycles `system`, `light`, and `dark` preferences. On Windows and Linux, `WindowButtons` resolves `mygo.CurrentWindow()` safely when mounted before a host stores its window variable, and maintains a per-window stack across base headers, `PanelButtons`, and `ScrimWindowButtons` so Windows 11 Snap Layouts hit-testing always follows the frontmost visible caption and restores cleanly when nested modals close.
+- **Protected preferences, aligned fields & draft-safe modals (`forms`)**: `Preferences` combines a `48` pt top window-drag strip, outside-click protection, focus trapping, optional `PanelButtons`, and a searchable directory that collapses into a dedicated compact page below `760` pt. `Rows.Content` wraps wide controls by the row's own width while preserving a `180` pt minimum readable text column; `Rows.Field` aligns adjacent `Choices` (auto-switching between equal segments and a select menu on overflow) and `LanguageSelect` controls into a `224–216` pt column before stacking cleanly on narrow widths. `FormDialog` protects unsaved drafts from backdrop clicks, whereas `SettingsSheet` dismisses on both backdrop clicks and `Escape`.
+- **Contrast-safe desktop & Material 3 color resolution (`theme`, `mobile/androidstyle`)**: `Desktop` adjusts semantic label inks (`AccentText`, `Success`, `Warning`, `Danger`) to reach `>= 4.5:1` contrast across base, pane, and `12%`-alpha tinted badge surfaces while keeping status dots vivid. `MaterialPalette.Resolve` overlays Android 12+ system tones onto `StaticMaterial`, repairs missing OEM container foregrounds, and falls back to the static six-tier neutral surface family as a unit if any surface tier fails `4.5:1` legibility.
+- **Adaptive mobile chrome & predictive back (`mobile`)**: `ObserveDisplay`, `CanSplit`, and `Placement.Rail` transition between a bottom `FloatingIsland` (with animated active pill selection and optional reactive `Destination.Badge` views) and a left or right side rail while `NavInset` and `KeyboardVisible` manage system bar and IME clearances. `BackRouter.FollowStack` mirrors a reactive path slice (`[]string`) into a window-local predictive router with swipe-back previews, overlay pop guards, and single-pop guarantees under synchronous host state updates.
+- **Multi-surface task demand, tours, trays & headless tests (`reactive`, `tour`, `tray`, `uitest`)**: `reactive.Demand` shares a single cancellable `context.Context` across multiple visible surfaces (starting on the first visible attach and cancelling when the last visible surface hides or unmounts). `TourShell` keeps walkthrough navigation and live language controls mounted while step content and reduced-motion isometric art update. `ClickRouter` eliminates tray quick-panel flashes on double-click and right-click, `FlyoutHost` isolates per-flyout signal graphs, and `uitest.Render` validates two-frame offscreen rendering and reactive hygiene without opening OS windows.
 
-### Onboarding Tours, Reactive State & Headless UI Testing (`tour`, `reactive`, `uitest`)
-- **Walkthrough shell & isometric art**: `tour.TourShell` keeps step indicators, optional window-drag spacing, and live language switchers mounted while step content changes. `tour.ComputerModel`, `tour.LayerModel`, and `tour.Phase` project shaded isometric hardware and layer illustrations with host-supplied SVG marks and reduced-motion support.
-- **Window-owned reactive helpers**: `reactive.SyncedSignal` seeds editable input signals from host state without subscribing the enclosing view scope, `reactive.ScrollRegistry` preserves per-key scroll offsets across page transitions within a window, and `reactive.VisibilityGate` coalesces background invalidations into at most one redraw when a hidden window or activity resumes.
-- **Deterministic headless UI verification**: `uitest.Render`, `uitest.AssertReactive`, and `uitest.AssertAllSettingsHitsShow` render views offscreen in light and dark modes while asserting zero untracked signal reads, zero dependency-free static effects, and zero signal writes during render.
+## Installation, Import, and Version Compatibility
 
-## Installation & Quick Start
-
-Add `MyGo-UI` to a Go `1.27.5+` module using [MyGo](https://github.com/egoist/mygo):
+Add `MyGo-UI` to a Go `1.27.5+` module:
 
 ```bash
 go get github.com/YuanZhe-99/MyGo-UI@v0.3.1
 ```
 
-Mount window-owned components inside your MyGo window view, supplying your application's own localized strings, icons, brand accent, and state signals:
+| Requirement | Pinned / Verified Version | Boundary Notes |
+|---|---|---|
+| Go toolchain | `1.27.5+` | Matches `go.mod`; `mygo` CLI runs via `go tool mygo` |
+| `github.com/egoist/mygo` | `v1.0.0-beta.18` | Shared windowing, reactive `ui` runtime, `style` tokens, and native module bridge |
+| `androidx.window:window` | `1.5.1` | Compiled and linked **only** on Android builds via `mobile/androidstyle/kotlin`; desktop and `CGO_ENABLED=0` builds remain pure Go |
+
+Consumers import only the public packages they need (for example `chrome`, `forms`, and `theme` on desktop, or `mobile`, `theme`, and `reactive` on Android). `guard` and `tools/checkdocs` are internal repository verification packages and are not imported by host applications.
+
+## Minimal Runnable Example
+
+Mount window-owned components inside a MyGo window view, supplying your application's localized strings, brand accent, and state signals:
 
 ```go
 package main
@@ -93,6 +107,7 @@ func workspaceView() {
 	)
 
 	layout := ui.NewSignal(chrome.Sidebar)
+	density := ui.NewSignal(1)
 	notifications := ui.NewSignal(true)
 
 	chrome.DesktopShell(chrome.Shell{
@@ -103,8 +118,12 @@ func workspaceView() {
 		},
 		Page: func() {
 			forms.PageColumn("settings", 0, func() {
-				rows := &forms.Rows{}
-				rows.Section("general", "General", nil, func(r *forms.Rows) {
+				forms.PageHeading("General", "Configure workspace appearance and alerts.")
+				rows := &forms.Rows{Dividers: true}
+				rows.Section("general", "Preferences", nil, func(r *forms.Rows) {
+					r.Field("density", nil, "Row density", "Adjust spacing across lists and forms.", func() {
+						forms.Choices("density-choice", "Row density", density, []string{"Compact", "Default", "Comfortable"}, func(int) {})
+					})
 					r.Row("notify", nil, "Desktop notifications", "Show status alerts while the window is minimized.", func() {
 						ui.Switch(notifications, "Desktop notifications")
 					})
@@ -115,33 +134,18 @@ func workspaceView() {
 }
 ```
 
-For end-to-end walkthroughs covering desktop shells, forms, search, themes, mobile navigation, onboarding tours, system trays, and headless tests, see the **[User Guide](doc/en-us/user-guide.md)** ([中文用户指南](doc/zh-cn/user-guide.md)).
+Step-by-step wiring patterns for protected preferences modals, layered caption controls, live search, Android dynamic themes, foldable split views, `reactive.Demand` shared lifetimes, onboarding tours, system trays, and headless tests are documented in the **[User Guide](doc/en-us/user-guide.md)** ([中文用户指南](doc/zh-cn/user-guide.md)).
 
-## Component & Reactive Quick Reference
+## Platform Differences, Constraints, and Boundaries
 
-| Area | Package | Primary Entry Points |
-|---|---|---|
-| Desktop window options, shell & caption controls | `chrome` | `WindowOptions`, `DesktopShell`, `Navigation`, `WindowButtons`, `ScrimWindowButtons`, `PanelButtons`, `AppearanceButton`, `TitleBarMetrics`, `PaneCorner`, `WatchFullScreen` |
-| Settings rows, search, dialogs, command palette & toasts | `forms` | `Preferences`, `PageColumn`, `CenteredColumn`, `Rows`, `Choices`, `LanguageSelect`, `Search`, `BindFocus`, `FormDialog`, `SettingsSheet`, `RunModeSection`, `CommandPalette`, `ToastManager`, `TextSlot`, `FixedText` |
-| Contrast-safe desktop & Material 3 color schemes | `theme` | `Desktop`, `Palette.Theme`, `Contrast`, `AssertPaletteContrast`, `StaticMaterial`, `AdaptiveMaterial`, `MaterialPalette.Resolve` |
-| Adaptive phone/foldable chrome, sheets & predictive back | `mobile` | `ObserveDisplay`, `CanSplit`, `Placement.Rail`, `FloatingIsland`, `NavInset`, `TopBar`, `Button`, `IconButton`, `SheetHost`, `ActionSheetHost`, `BackRouter.FollowStack` |
-| Android 12+ system tones & Jetpack hinge observer | `mobile/androidstyle` | `NewDisplay`, `Display.Colors`, `Display.WatchHinge`, `Tones.Palette` |
-| Window-scoped input signals, scroll state & redraw gating | `reactive` | `SyncedSignal`, `ScrollRegistry.Track`, `VisibilityGate` |
-| Onboarding walkthrough shell & isometric projections | `tour` | `TourShell`, `Phase`, `ComputerModel`, `LayerModel`, `BoxModel.Draw` |
-| System tray click timing, icon rendering & isolated flyouts | `tray` | `NewClickRouter`, `NewScheduledRouter`, `FlyoutHost`, `RenderIcons`, `NormalizeCustomIcon`, `TrayPanelSurface`, `PanelChrome`, `SetDockVisible` |
-| Offscreen view rendering & reactive hygiene assertions | `uitest` | `Render`, `AssertReactive`, `AssertAllSettingsHitsShow` |
+- **Main-thread UI affinity**: Views execute once on mount. Background goroutines must never call `ui.Current()` or mutate UI signals directly; capture `c := ui.Current()` on the UI thread (or use `Window.Update` / `mygo.RunOnMain`) to deliver state updates, `ClickRouter` callbacks, and `reactive.Demand` visibility transitions on the owning UI thread.
+- **Per-window isolation**: `ScrollRegistry`, `BindFocus`, `ToastManager`, `TextSlot`, `ObserveDisplay`, `FlyoutHost`, and `chrome` caption Snap stacks are scoped to their mounting window or flyout so closing or resizing one surface never disturbs sibling windows.
+- **Platform caption & navigation differences**: `chrome.OwnWindowButtons` is `true` on Windows and Linux (where hosts mount `WindowButtons`, `PanelButtons`, or `ScrimWindowButtons`) and `false` on macOS (where AppKit draws native traffic lights and hosts align headers via `TitleBarMetrics` / `PaneTop`). On mobile views using `BackRouter.FollowStack`, do not register unconditional global `KeyBack` or `KeyEscape` shortcuts (`BackRouter.Bind` is only for views without a predictive router).
+- **Zero network, zero telemetry, zero permissions**: `MyGo-UI` performs all layout, WCAG contrast math, vector projection, and PNG resampling in-process with zero network calls, zero telemetry, and zero background daemons. On Android, `mobile/androidstyle` reads public system color resource IDs (`android.R.color.system_*`) and Jetpack Window layout features for the active `Activity` without requesting wallpaper, storage, or network permissions.
 
-## Build & Verification from Source
+## Development, Verification, and Documentation
 
-### Prerequisites
-
-- **Go 1.27.5+** (`mygo` is declared as a Go tool dependency in `go.mod` and invoked via `go tool mygo`).
-- **Race detector (`-race`)**: A CGO-capable target supporting Go's race detector (such as Linux `amd64`/`arm64`, macOS, or Windows `amd64`). On hosts where `-race` is unsupported natively (such as `windows/arm64`), run `-race` under WSL Linux or CI.
-- **Android native checks (optional)**: JDK and Android SDK when running `go tool mygo native check` inside `mobile/androidstyle` or building an Android host APK; pure-Go and `CGO_ENABLED=0` tests run everywhere without Android tooling.
-
-### Verification Commands
-
-Run from the module root (`GOWORK=off` when developing inside a multi-module workspace):
+Run the standalone verification gate from the module root (`GOWORK=off` when working alongside a multi-module workspace):
 
 ```bash
 gofmt -l .
@@ -154,27 +158,18 @@ go run ./tools/checkdocs
 go tool mygo vet .
 ```
 
-See [doc/en-us/development.md](doc/en-us/development.md) for joint workspace workflows, native module regeneration rules, and UI testing guidelines.
+- **Race detector (`-race`)**: Run on a CGO-capable target supported by Go's race detector (Linux `amd64`/`arm64`, macOS `amd64`/`arm64`, or Windows `amd64`; use WSL Linux or CI on `windows/arm64`).
+- **Android native bridge check**: When modifying `mobile/androidstyle` on a host with JDK and Android SDK configured, run `go tool mygo native check ./mobile/androidstyle` (also enforced automatically on Linux in CI).
 
-## Privacy & Offline Guarantee
+### Documentation Navigation
 
-`MyGo-UI` is a pure in-process UI library with **zero network activity, zero telemetry, and zero background services**:
+- **English (`doc/en-us/`)**: [Documentation Home](doc/en-us/README.md) · [User Guide](doc/en-us/user-guide.md) · [Architecture](doc/en-us/architecture.md) · [Package & Function Index](doc/en-us/functions/INDEX.md) · [Platform Notes](doc/en-us/platform-notes.md) · [Development & CI](doc/en-us/development.md) · [Third-Party Dependencies](doc/en-us/third-party.md) · [Translation Guide](doc/en-us/translation-guide.md) · [Version History](doc/en-us/version-history.md)
+- **简体中文 (`doc/zh-cn/`)**: [文档首页](doc/zh-cn/README.md) · [用户指南](doc/zh-cn/user-guide.md) · [架构说明](doc/zh-cn/architecture.md) · [包与函数索引](doc/zh-cn/functions/INDEX.md) · [平台说明](doc/zh-cn/platform-notes.md) · [开发与持续集成](doc/zh-cn/development.md) · [第三方依赖](doc/zh-cn/third-party.md) · [翻译指南](doc/zh-cn/translation-guide.md) · [版本历史](doc/zh-cn/version-history.md)
 
-- All layout calculations, WCAG relative luminance checks, isometric vector projections, and tray PNG resampling run locally in memory.
-- On Android, `mobile/androidstyle` reads public system color resource IDs (`android.R.color.system_*` on API 31+) and Jetpack Window folding features for the active `Activity` without requesting storage, wallpaper, camera, or network permissions.
-- `MyGo-UI` embeds no product branding, domain vocabulary, or user-data persistence; repository boundary tests in `guard` scan every source and documentation file to guarantee domain neutrality.
+## Third-Party Components and License
 
-## Documentation
+- **`MyGo-UI`**: Distributed under the [MIT License](LICENSE).
+- **[MyGo](https://github.com/egoist/mygo)**: Native Go UI framework, reactive runtime, and build toolchain (MIT).
+- **[AndroidX Window](https://developer.android.com/jetpack/androidx/releases/window)** (`androidx.window:window:1.5.1`): Foldable display feature and hinge posture APIs linked only in Android builds via `mobile/androidstyle` (Apache-2.0).
 
-- **For Application Developers**: [User Guide](doc/en-us/user-guide.md) · [Package & Function Index](doc/en-us/functions/INDEX.md) · [Platform Notes](doc/en-us/platform-notes.md) · [Dependencies & Notices](doc/en-us/third-party.md)
-- **Architecture & Maintenance**: [Architecture](doc/en-us/architecture.md) · [Development](doc/en-us/development.md) · [Translation Guide](doc/en-us/translation-guide.md) · [Version History](doc/en-us/version-history.md)
-- **中文文档**: [文档首页](doc/zh-cn/README.md) · [用户指南](doc/zh-cn/user-guide.md) · [架构说明](doc/zh-cn/architecture.md) · [包与函数索引](doc/zh-cn/functions/INDEX.md) · [平台说明](doc/zh-cn/platform-notes.md) · [开发指南](doc/zh-cn/development.md)
-
-## Acknowledgements
-
-- **[MyGo](https://github.com/egoist/mygo)** — Native Go UI framework, reactive signal runtime, and multi-platform build toolchain (MIT).
-- **[AndroidX Window](https://developer.android.com/jetpack/androidx/releases/window)** — Foldable display feature and hinge posture APIs linked by `mobile/androidstyle` on Android (Apache-2.0).
-
-## License
-
-MyGo-UI is licensed under the [MIT License](LICENSE). Third-party dependency licenses and Android distribution notice requirements are documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [doc/en-us/third-party.md](doc/en-us/third-party.md).
+Full third-party attributions and Android distribution notice requirements are maintained in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [doc/en-us/third-party.md](doc/en-us/third-party.md).
