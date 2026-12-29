@@ -15,7 +15,7 @@ It provides desktop window chrome, structured settings pages and modal forms, WC
 | **Windows** | `amd64`, `arm64` | Mica window backdrop (`VibrancyMica`), custom caption buttons (`40×30` pt) with native Snap Layouts maximize hit-testing, scrim caption overlays, system tray flyouts | Opaque surface fallback for non-vibrant flyouts; black/white template tray icon adaptation |
 | **macOS** | Apple silicon (`arm64`), Intel (`amd64`) | Sidebar vibrancy (`VibrancySidebar`), hidden-inset traffic-light alignment, `14` pt pane corners (`0` pt in full screen), `NSPopover` tray coordination, Dock visibility control | Alpha-only template menu-bar icons; `ClickRouter.PanelClosed` handles early popover dismissal |
 | **Linux** | `amd64`, `arm64` | Contrast-verified light and dark surfaces (`VibrancyNone`), custom caption buttons and modal scrim overlays, `4` pt pane corners, bordered tray flyout chrome | StatusNotifier / system tray state icon rendering with premultiplied custom icon normalization |
-| **Android** | `arm64` (Android 10+; dynamic color on Android 12+) | Native `mobile/androidstyle` Kotlin/Go module reading `android.R.color.system_*` tones and Jetpack Window (`1.4.0`) vertical half-open hinge posture | Static Material 3 fallback on Android 10–11 or partial OEM tone tables; predictive back gesture routing |
+| **Android** | `arm64` (Android 10+; dynamic color on Android 12+) | Native `mobile/androidstyle` Kotlin/Go module reading `android.R.color.system_*` tones and Jetpack Window (`1.5.1`) vertical half-open hinge posture | Static Material 3 fallback on Android 10–11 or partial OEM tone tables; predictive back gesture routing |
 
 ## Key Capabilities
 

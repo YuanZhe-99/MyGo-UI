@@ -2,7 +2,7 @@
 
 MyGo (MIT). Go and its standard library are distributed under the BSD 3-Clause license. The maintenance skill comes from MyGo. The documentation checker is adapted from the maintainer's own implementation.
 
-Android hosts using `mobile/androidstyle` link AndroidX Window 1.4.0, copyright The Android Open Source Project, under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Retain the dependency's license and notices when distributing an Android build.
+Android hosts using `mobile/androidstyle` link AndroidX Window 1.5.1, copyright The Android Open Source Project, under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Retain the dependency's license and notices when distributing an Android build.
 
 ## MyGo
 

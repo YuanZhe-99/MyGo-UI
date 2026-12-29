@@ -9,7 +9,7 @@
 | **Windows**（`amd64`、`arm64`） | `VibrancyMica`，`#F3F3F5` / `#111113` 底色，`4` pt 面板圆角（全屏 `0` pt） | 自绘 `40×30` pt `WindowButtons`（`OwnWindowButtons = true`），支持原生贴靠布局命中测试与 `ScrimWindowButtons` 模态透出 | `ClickRouter` `250 ms` 单击/双击/右键分流，非毛玻璃浮窗采用纯色 `Surface` `PanelChrome`，支持彩色/模板/纯白/自定义 PNG 图标 | 跟随系统深浅色切换；WCAG `4.5:1` 桌面调色板 |
 | **macOS**（`arm64`、`amd64`） | `VibrancySidebar`，`#ECECEF` / `#1B1B1F` 底色，`14` pt 面板圆角（全屏 `0` pt） | 使用系统原生红黄绿按钮（`OwnWindowButtons = false`）；`TitleBarMetrics` 与 `PaneTop` 对齐内嵌按钮底边 | 菜单栏 `ClickRouter.PanelClosed` 协同处理 `NSPopover` 提前收起；仅用 Alpha 通道的模板图标；`SetDockVisible` 程序坞显隐控制 | 跟随系统深浅色切换；WCAG `4.5:1` 桌面调色板 |
 | **Linux**（`amd64`、`arm64`） | `VibrancyNone`，`#F3F3F5` / `#111113` 底色，`4` pt 面板圆角（全屏 `0` pt） | 自绘 `40×30` pt `WindowButtons`（`OwnWindowButtons = true`）与 `ScrimWindowButtons` 模态透出 | StatusNotifier / 系统托盘多状态 PNG 图标；非毛玻璃浮窗使用 `1` pt 描边圆角 `PanelChrome` | 跟随桌面环境深浅色切换；WCAG `4.5:1` 桌面调色板 |
-| **Android**（`arm64`，API 29+） | Material 3 六级表面色阶梯级（`SurfaceLowest` 至 `SurfaceHighest`） | `FloatingIsland`（距底部安全区 `12` dp）或左右侧边导航栏（`Placement.Rail`）、`TopBar`、原生底部面板与预测式 `BackRouter.FollowStack` | 通过 `reactive.VisibilityGate` 在 Activity 前后台切换时合并重绘请求 | Android 12+（API 31+）`android.R.color.system_*` 系统色阶提取与 Jetpack Window `1.4.0` 垂直 `HALF_OPENED` 半开铰链监听 |
+| **Android**（`arm64`，API 29+） | Material 3 六级表面色阶梯级（`SurfaceLowest` 至 `SurfaceHighest`） | `FloatingIsland`（距底部安全区 `12` dp）或左右侧边导航栏（`Placement.Rail`）、`TopBar`、原生底部面板与预测式 `BackRouter.FollowStack` | 通过 `reactive.VisibilityGate` 在 Activity 前后台切换时合并重绘请求 | Android 12+（API 31+）`android.R.color.system_*` 系统色阶提取与 Jetpack Window `1.5.1` 垂直 `HALF_OPENED` 半开铰链监听 |
 
 ## Windows
 
@@ -32,7 +32,7 @@
 
 - **零权限动态取色（Android 12+ / API 31+）**：`mobile/androidstyle` 通过 `Native.context.getColor(...)` 读取 23 个公开系统色阶资源（`system_accent1_*`、`system_accent2_*`、`system_neutral1_*`、`system_neutral2_*`），并插值生成 Material 3 各级容器表面色（`Tones.Palette`），全程无需申请存储或壁纸权限。
 - **Android 10–11 与不完整厂商主题的优雅回退**：在 SDK `< 31`、非 Android 宿主（`mobile/display_other.go`）或系统资源缺失/含半透明颜色的设备上，`Tones.Palette()` 返回 `MaterialPalette.Available = false`，完整保留 `theme.StaticMaterial`。若部分定制系统仅提供了有效的强调色而遗漏容器前景色，或六级中性表面色阶梯级中有任一层无法达到 `4.5:1` 文字对比度，`MaterialPalette.Resolve` 会单独修复缺失前景色，或将整组中性表面色统一回退到静态方案。
-- **折叠屏半开铰链追踪（`androidx.window:window:1.4.0`）**：`AndroidDisplay.watchHinge` 注册 `Application.ActivityLifecycleCallbacks`，仅在当前 `Activity` 处于前台恢复态时于 `Dispatchers.Main.immediate` 启动单个 `WindowInfoTracker.getOrCreate(activity).windowLayoutInfo(activity)` 数据流收集器，妥善兼容无界面后台启动与 Activity 重建。当检测到分隔型垂直 `FoldingFeature` 进入 `HALF_OPENED` 状态时，`mobile.ObserveDisplay` 向界面线程投递 `Posture{HalfOpened: true, Vertical: true}`，使折叠屏内屏（`width >= 520` dp）自动启用 `mobile.CanSplit` 双栏布局；平展或无铰链设备则按平板宽高比规则（`width >= 600` dp、`height >= 480` dp、`width/height >= 0.82`）判定分栏。
+- **折叠屏半开铰链追踪（`androidx.window:window:1.5.1`）**：`AndroidDisplay.watchHinge` 注册 `Application.ActivityLifecycleCallbacks`，仅在当前 `Activity` 处于前台恢复态时于 `Dispatchers.Main.immediate` 启动单个 `WindowInfoTracker.getOrCreate(activity).windowLayoutInfo(activity)` 数据流收集器，妥善兼容无界面后台启动与 Activity 重建。当检测到分隔型垂直 `FoldingFeature` 进入 `HALF_OPENED` 状态时，`mobile.ObserveDisplay` 向界面线程投递 `Posture{HalfOpened: true, Vertical: true}`，使折叠屏内屏（`width >= 520` dp）自动启用 `mobile.CanSplit` 双栏布局；平展或无铰链设备则按平板宽高比规则（`width >= 600` dp、`height >= 480` dp、`width/height >= 0.82`）判定分栏。
 
 ## 验证覆盖范围与已知限制
 
